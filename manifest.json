@@ -1,0 +1,10 @@
+{
+  "name": "FRICTION LAB",
+  "short_name": "FRICTION LAB",
+  "description": "2D physics-based car driving, drifting, and racing game.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090a0d",
+  "theme_color": "#ff5a1f"
+}

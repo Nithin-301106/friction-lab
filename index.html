@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090a0d" />
+  <title>FRICTION LAB — 2D Physics Driving &amp; Drifting</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Landscape Orientation Hint for Portrait Mobile -->
+  <div id="rotateOverlay" class="rotate-overlay hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p>FRICTION LAB is designed for horizontal touchscreen gameplay.</p>
+      <button id="dismissRotateBtn" class="btn btn-secondary btn-sm">Continue Anyway</button>
+    </div>
+  </div>
+
+  <!-- UI Screens Container -->
+  <div id="uiRoot">
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen active">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-accent">FRICTION</span><span class="brand-main">LAB</span>
+          <span class="brand-tag">2D PHYSICS ENGINE</span>
+        </div>
+        <div class="topbar-right">
+          <div class="coin-pill" id="menuCoins">
+            <span class="coin-dot">◈</span>
+            <span class="coin-value">0</span>
+          </div>
+          <button class="icon-btn" id="btnMenuSettings" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div class="menu-layout">
+        <div class="menu-left">
+          <div class="preview-card">
+            <div class="preview-header">
+              <div>
+                <div class="label-xs">ACTIVE VEHICLE</div>
+                <h3 id="menuCarName">Apex Civic R</h3>
+                <div class="car-class-badge" id="menuCarClass">HATCHBACK</div>
+              </div>
+              <div class="preview-track-info">
+                <div class="label-xs">SELECTED TRACK</div>
+                <div id="menuTrackName" class="track-name-sm">Downtown Grid</div>
+              </div>
+            </div>
+            <div class="menu-car-stage">
+              <canvas id="menuCarCanvas" width="380" height="190"></canvas>
+            </div>
+            <div class="preview-actions">
+              <button class="btn btn-secondary" id="btnOpenCars">CARS</button>
+              <button class="btn btn-secondary" id="btnOpenTracks">TRACKS</button>
+              <button class="btn btn-primary" id="btnOpenGarage">GARAGE &amp; TUNE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-right">
+          <div class="section-title">SELECT GAME MODE</div>
+          <div class="modes-grid">
+            <button class="mode-card" data-mode="free">
+              <div class="mode-badge">OPEN MAP</div>
+              <div class="mode-title">FREE DRIVE</div>
+              <div class="mode-desc">Roam open roads, test corners, and earn stunt coins.</div>
+            </button>
+            <button class="mode-card" data-mode="drift">
+              <div class="mode-badge accent">SCORE ATTACK</div>
+              <div class="mode-title">DRIFT CHALLENGE</div>
+              <div class="mode-desc">Chain high-angle drifts, speed &amp; multipliers without crashing.</div>
+            </button>
+            <button class="mode-card" data-mode="time">
+              <div class="mode-badge">3 LAPS</div>
+              <div class="mode-title">TIME TRIAL</div>
+              <div class="mode-desc">Attack apexes and beat bronze, silver &amp; gold lap targets.</div>
+            </button>
+            <button class="mode-card highlight" data-mode="lab">
+              <div class="mode-badge accent">LIVE TELEMETRY</div>
+              <div class="mode-title">FRICTION LAB</div>
+              <div class="mode-desc">Experiment live with tires, surfaces, grip &amp; physics vectors.</div>
+            </button>
+            <button class="mode-card wide" data-mode="parking">
+              <div class="mode-badge">PRECISION</div>
+              <div class="mode-title">PARKING CHALLENGE</div>
+              <div class="mode-desc">Master tight reverse bays, wet pads &amp; technical obstacle missions.</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CAR SELECTION ==================== -->
+    <section id="screen-cars" class="screen">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-sm back-btn" data-back="menu">← BACK</button>
+        <h2>CAR DEALERSHIP</h2>
+        <div class="coin-pill"><span class="coin-dot">◈</span><span class="coin-value">0</span></div>
+      </header>
+      <div class="filter-bar" id="carClassFilters">
+        <button class="chip active" data-filter="ALL">ALL</button>
+        <button class="chip" data-filter="HATCHBACK">HATCHBACK</button>
+        <button class="chip" data-filter="JDM">JDM</button>
+        <button class="chip" data-filter="MUSCLE">MUSCLE</button>
+        <button class="chip" data-filter="DRIFT">DRIFT</button>
+        <button class="chip" data-filter="SUPERCAR">SUPERCAR</button>
+      </div>
+      <div class="cards-scroll" id="carGrid"></div>
+    </section>
+
+    <!-- ==================== TRACK SELECTION ==================== -->
+    <section id="screen-tracks" class="screen">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-sm back-btn" data-back="menu">← BACK</button>
+        <h2>TRACKS &amp; ENVIRONMENTS</h2>
+        <div class="coin-pill"><span class="coin-dot">◈</span><span class="coin-value">0</span></div>
+      </header>
+      <div class="cards-scroll" id="trackGrid"></div>
+    </section>
+
+    <!-- ==================== PARKING MISSION SELECT ==================== -->
+    <section id="screen-parking" class="screen">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-sm back-btn" data-back="menu">← BACK</button>
+        <h2>PARKING MISSIONS</h2>
+        <div class="coin-pill"><span class="coin-dot">◈</span><span class="coin-value">0</span></div>
+      </header>
+      <div class="cards-scroll" id="parkingGrid"></div>
+    </section>
+
+    <!-- ==================== GARAGE & CUSTOMIZATION ==================== -->
+    <section id="screen-garage" class="screen">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-sm back-btn" data-back="menu">← BACK</button>
+        <h2>GARAGE &amp; TUNING</h2>
+        <div class="coin-pill"><span class="coin-dot">◈</span><span class="coin-value">0</span></div>
+      </header>
+      <div class="garage-layout">
+        <div class="garage-left">
+          <div class="garage-stage">
+            <canvas id="garageCarCanvas" width="460" height="250"></canvas>
+            <div class="garage-car-title">
+              <span id="garageCarName">Apex Civic R</span>
+              <span class="car-class-badge" id="garageCarDrive">FWD</span>
+            </div>
+          </div>
+          <div class="stat-bars" id="garageStatBars"></div>
+        </div>
+        <div class="garage-right">
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="visual">PAINT &amp; WHEELS</button>
+            <button class="tab-btn" data-tab="parts">ENGINE &amp; TIRES</button>
+            <button class="tab-btn" data-tab="tune">SUSPENSION &amp; SETUP</button>
+          </div>
+          <div class="tab-body" id="garageTabBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <section id="screen-settings" class="screen">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-sm back-btn" data-back="menu">← BACK</button>
+        <h2>SETTINGS</h2>
+        <div class="spacer"></div>
+      </header>
+      <div class="settings-grid" id="settingsBody"></div>
+    </section>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <section id="screen-hud" class="hud-layer">
+      <!-- Top HUD Strip -->
+      <div class="hud-top">
+        <div class="hud-top-left">
+          <button class="hud-btn" id="btnPause" title="Pause">❚❚</button>
+          <button class="hud-btn" id="btnRestart" title="Restart">↻</button>
+          <div class="hud-mode-badge" id="hudModeLabel">FREE DRIVE</div>
+        </div>
+
+        <!-- Center Dynamic Mode Panel -->
+        <div class="hud-center-panel" id="hudCenterPanel">
+          <!-- Populated dynamically per mode -->
+        </div>
+
+        <div class="hud-top-right">
+          <div class="hud-coins">◈ <span id="hudCoinsVal">0</span></div>
+          <canvas id="minimapCanvas" width="124" height="84"></canvas>
+        </div>
+      </div>
+
+      <!-- Drift Live Banner (for Drift Challenge & Free Drive) -->
+      <div class="drift-banner hidden" id="driftBanner">
+        <div class="drift-pts-row">
+          <span class="drift-live-pts" id="driftLivePts">+0</span>
+          <span class="drift-mult" id="driftMult">1.0x</span>
+        </div>
+        <div class="drift-meta">
+          <span id="driftAngleLabel">0°</span>
+          <div class="drift-timer-bar"><div class="drift-timer-fill" id="driftTimerFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Friction Lab Live Control & Telemetry Drawer -->
+      <div class="lab-panel hidden" id="labPanel">
+        <div class="lab-header">
+          <span>FRICTION LAB TELEMETRY</span>
+          <button class="lab-toggle-btn" id="btnToggleLabControls">HIDE</button>
+        </div>
+        <div class="lab-body" id="labBody">
+          <div class="lab-telemetry-row">
+            <canvas id="gCircleCanvas" width="88" height="88"></canvas>
+            <div class="lab-readouts" id="labReadouts"></div>
+          </div>
+          <div class="lab-controls-grid" id="labControlsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD & Touch Controls -->
+      <div class="hud-bottom">
+        <!-- Left Touch Steering -->
+        <div class="touch-steer-group" id="touchSteerGroup">
+          <button class="touch-btn steer-btn" id="btnSteerLeft" aria-label="Steer Left">
+            <span>◀</span>
+          </button>
+          <button class="touch-btn steer-btn" id="btnSteerRight" aria-label="Steer Right">
+            <span>▶</span>
+          </button>
+        </div>
+
+        <!-- Center Cluster: Speedometer, RPM, Gear -->
+        <div class="cluster-wrap">
+          <div class="cluster-gauge">
+            <canvas id="gaugeCanvas" width="180" height="92"></canvas>
+            <div class="cluster-readout">
+              <div class="speed-num" id="hudSpeed">0</div>
+              <div class="speed-unit">KM/H</div>
+            </div>
+            <div class="gear-box" id="hudGear">N</div>
+          </div>
+        </div>
+
+        <!-- Right Touch Pedals -->
+        <div class="touch-pedal-group">
+          <button class="touch-btn pedal-btn handbrake" id="btnHandbrake" aria-label="Handbrake">
+            <span class="pedal-icon">🅿</span>
+            <span class="pedal-lbl">HB</span>
+          </button>
+          <button class="touch-btn pedal-btn brake" id="btnBrake" aria-label="Brake / Reverse">
+            <span class="pedal-icon">▼</span>
+            <span class="pedal-lbl">BRK</span>
+          </button>
+          <button class="touch-btn pedal-btn gas" id="btnGas" aria-label="Accelerator">
+            <span class="pedal-icon">▲</span>
+            <span class="pedal-lbl">GAS</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAUSE MODAL ==================== -->
+    <div id="modalPause" class="modal hidden">
+      <div class="modal-card">
+        <h2>PAUSED</h2>
+        <p id="pauseSubtext">Track session paused</p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btnResume">RESUME</button>
+          <button class="btn btn-secondary" id="btnPauseRestart">RESTART</button>
+          <button class="btn btn-secondary" id="btnPauseSettings">SETTINGS</button>
+          <button class="btn btn-danger" id="btnExitMenu">EXIT TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== RESULTS / MISSION COMPLETE MODAL ==================== -->
+    <div id="modalResults" class="modal hidden">
+      <div class="modal-card results-card">
+        <div class="results-badge" id="resultsBadge">SESSION COMPLETE</div>
+        <h2 id="resultsTitle">GOLD MEDAL</h2>
+        <div class="results-stats" id="resultsStats"></div>
+        <div class="results-reward" id="resultsReward">+250 ◈ COINS</div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btnResultsRetry">PLAY AGAIN</button>
+          <button class="btn btn-secondary" id="btnResultsNext" style="display:none;">NEXT MISSION</button>
+          <button class="btn btn-secondary" id="btnResultsMenu">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- Scripts loaded cleanly in dependency order (compatible with both file:// and http://) -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/tracks.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/modes.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
