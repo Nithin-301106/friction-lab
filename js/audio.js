@@ -1,8 +1,14 @@
+/**
+ * @fileoverview Procedural Web Audio API synthesizer for FRICTION LAB.
+ * Generates real-time engine harmonics, surface-adaptive tire slip noise,
+ * impact thuds/scrapes, UI feedback chimes, and a dark synthwave BGM loop.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /** Manages Web Audio context initialization and real-time sound synthesis. */
   class AudioEngine {
     constructor() {
       this.ctx = null;
@@ -24,6 +30,10 @@ window.FrictionLab = window.FrictionLab || {};
       this.bgmStep = 0;
     }
 
+    /**
+     * Initializes or resumes the AudioContext on first user gesture and wires
+     * engine, tire-noise, and music signal chains.
+     */
     unlock() {
       if (this.initialized) {
         if (this.ctx && this.ctx.state === 'suspended') {
@@ -91,6 +101,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Starts the repeating 8-step synthwave bass and lead sequencer. */
     startBGM() {
       if (this.bgmTimer) return;
       // Dark synthwave minor bassline (A1, A1, C2, D2, F1, F1, G1, E1)
@@ -140,6 +151,10 @@ window.FrictionLab = window.FrictionLab || {};
       }, 260);
     }
 
+    /**
+     * Enables or fades out continuous vehicle engine and tire audio.
+     * @param {boolean} active - True while an unpaused driving session runs.
+     */
     setDrivingActive(active) {
       this.drivingActive = active;
       if (!this.initialized || !this.ctx) return;
@@ -150,6 +165,11 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /**
+     * Modulates engine pitch/filter and tire surface noise from live telemetry.
+     * @param {Object} telemetry - Current CarPhysics telemetry snapshot.
+     * @param {number} throttle - Normalized throttle input (0 or 1).
+     */
     updateVehicle(telemetry, throttle) {
       if (!this.initialized || !this.ctx || !this.drivingActive) return;
       const s = FL.storage.state.settings;
@@ -185,6 +205,10 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /**
+     * Triggers a procedural impact sound scaled by collision impulse.
+     * @param {number} impulse - Collision normal impulse magnitude.
+     */
     playCollision(impulse) {
       if (!this.initialized || !this.ctx || !this.noiseBuffer) return;
       const vol = Math.min(1, impulse / 14) * FL.storage.state.settings.sfxVol;
@@ -220,6 +244,10 @@ window.FrictionLab = window.FrictionLab || {};
       src.stop(now + 0.18);
     }
 
+    /**
+     * Plays a short tonal UI/checkpoint chime.
+     * @param {number} [pitch=520] - Starting oscillator frequency in Hz.
+     */
     playChime(pitch) {
       if (!this.initialized || !this.ctx) return;
       const vol = FL.storage.state.settings.sfxVol * 0.14;
