@@ -1,8 +1,15 @@
+/**
+ * @fileoverview HTML5 Canvas 2D renderer for FRICTION LAB.
+ * Handles HiDPI viewport scaling, camera follow/zoom/shake, persistent
+ * half-resolution tire skidmarks, particle pooling, vehicle rendering,
+ * showcase previews, minimap, and analog/arc speedometer gauge.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /** Renders the driving world, effects, garage previews, and HUD gauges. */
   class GameRenderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -34,6 +41,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Updates canvas backing store resolution for the active devicePixelRatio. */
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
@@ -45,6 +53,7 @@ window.FrictionLab = window.FrictionLab || {};
       this.viewH = h;
     }
 
+    /** Clears accumulated skidmarks, previous tire history, and active particles. */
     clearSkids() {
       this.skidCtx.clearRect(0, 0, this.skidCanvas.width, this.skidCanvas.height);
       this.prevTires = null;
@@ -70,6 +79,13 @@ window.FrictionLab = window.FrictionLab || {};
       this.particles.push({ x, y, vx, vy, size, life, maxLife: life, color, grow: grow || 12 });
     }
 
+    /**
+     * Advances skidmark drawing, smoke/spray/backfire particles, camera tracking,
+     * screen shake decay, and weather particles.
+     * @param {number} dt - Fixed timestep in seconds.
+     * @param {Object} car - Active CarPhysics instance.
+     * @param {Object} track - Active TrackInstance.
+     */
     updateEffects(dt, car, track) {
       const t = car.telemetry;
       const tires = car.getTireWorldPositions();
@@ -184,6 +200,13 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /**
+     * Renders the active world frame: terrain, skidmarks, mode overlays,
+     * particles, player vehicle, and optional rain overlay.
+     * @param {Object} car - Active CarPhysics instance.
+     * @param {Object} track - Active TrackInstance.
+     * @param {Object} modeObj - Active ModeController instance.
+     */
     renderWorld(car, track, modeObj) {
       const ctx = this.ctx;
       const dpr = this.dpr || 1;
@@ -255,6 +278,17 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /**
+     * Draws a top-down vehicle with steering wheels, suspension offset, lights,
+     * and optional Friction Lab tire force vectors.
+     * @param {CanvasRenderingContext2D} ctx - Target 2D rendering context.
+     * @param {number} x - Center X position.
+     * @param {number} y - Center Y position.
+     * @param {number} angle - Heading angle in radians.
+     * @param {Object} carDef - Vehicle specification from FL.CARS.
+     * @param {Object} setup - Active paint/wheel customization setup.
+     * @param {Object} opts - Visual state flags (steerAngle, braking, isNight, etc.).
+     */
     drawCar(ctx, x, y, angle, carDef, setup, opts) {
       const o = opts || {};
       const L = carDef.length;
@@ -526,6 +560,13 @@ window.FrictionLab = window.FrictionLab || {};
       ctx.restore();
     }
 
+    /**
+     * Draws the live track minimap with target marker and player dot.
+     * @param {HTMLCanvasElement} canvas - Minimap canvas element.
+     * @param {Object} track - Active TrackInstance.
+     * @param {Object} car - Active CarPhysics instance.
+     * @param {Object|null} targetPos - Optional next checkpoint or parking bay target.
+     */
     renderMinimap(canvas, track, car, targetPos) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -559,6 +600,13 @@ window.FrictionLab = window.FrictionLab || {};
       ctx.fill();
     }
 
+    /**
+     * Draws the semicircular RPM and speed arc gauge in the bottom HUD cluster.
+     * @param {HTMLCanvasElement} canvas - Gauge canvas element.
+     * @param {number} speedKmh - Current vehicle speed in km/h.
+     * @param {number} rpm - Current engine RPM.
+     * @param {number} maxSpeed - Gauge full-scale speed in km/h.
+     */
     renderSpeedGauge(canvas, speedKmh, rpm, maxSpeed) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
