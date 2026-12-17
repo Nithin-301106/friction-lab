@@ -1,3 +1,19 @@
+/* ==========================================================================
+   FRICTION LAB — Core Stylesheet
+   ==========================================================================
+   1. Design Tokens & Base Reset
+   2. Screens & Top Navigation Bar
+   3. Buttons & Interactive Controls
+   4. Main Menu Layout & Mode Cards
+   5. Dealership / Track / Parking Grids
+   6. Garage & Tuning Panels
+   7. Settings Screen
+   8. In-Game HUD, Telemetry Drawer & Touch Controls
+   9. Modals & Toast Notifications
+   10. Orientation Overlay & Compact Landscape Breakpoints
+   ========================================================================== */
+
+/* ==================== DESIGN TOKENS & BASE RESET ==================== */
 :root {
   --bg-obsidian: #08090c;
   --bg-panel: rgba(16, 19, 26, 0.9);
@@ -1234,12 +1250,14 @@ input[type="range"] {
   font-size: 46px;
 }
 
+/* Show portrait rotation prompt on narrow mobile screens */
 @media (orientation: portrait) and (max-width: 760px) {
   .rotate-overlay:not(.dismissed) {
     display: flex !important;
   }
 }
 
+/* Compact spacing for short mobile landscape viewports */
 @media (max-height: 430px) {
   .screen { padding-top: 8px; padding-bottom: 8px; }
   .topbar { padding-bottom: 6px; }
