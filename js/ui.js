@@ -1,8 +1,15 @@
+/**
+ * @fileoverview DOM UI controller for FRICTION LAB.
+ * Manages screen routing, keyboard and multi-touch driving inputs, car/track/
+ * mission grids, garage customization, audio/graphics settings, Friction Lab
+ * live controls, G-G circle plot, and pause/results modals.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /** Coordinates DOM views, user input, and live HUD telemetry rendering. */
   class UIController {
     constructor(app) {
       this.app = app;
@@ -30,6 +37,10 @@ window.FrictionLab = window.FrictionLab || {};
       this.showScreen('menu');
     }
 
+    /**
+     * Displays a brief toast notification at the bottom of the screen.
+     * @param {string} msg - Message to display.
+     */
     showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -45,6 +56,10 @@ window.FrictionLab = window.FrictionLab || {};
       if (hudC) hudC.textContent = val;
     }
 
+    /**
+     * Transitions between UI screens ('menu', 'cars', 'tracks', 'parking', 'garage', 'settings', 'hud').
+     * @param {string} name - Target screen identifier.
+     */
     showScreen(name) {
       this.currentScreen = name;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -169,6 +184,7 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /** Wires pointer-captured on-screen steering and pedal buttons for mobile play. */
     bindTouchControls() {
       const mapping = [
         { id: 'btnSteerLeft', action: 'left' },
@@ -209,6 +225,7 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /** Binds desktop keyboard driving controls, pause (Esc/P), and quick restart (R). */
     bindKeyboard() {
       const mapKey = (code) => {
         if (code === 'ArrowLeft' || code === 'KeyA') return 'left';
@@ -247,6 +264,7 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /** Resets all active touch and keyboard driving inputs to false. */
     clearInputs() {
       this.activePointers.clear();
       this.keyInput = { left: false, right: false, gas: false, brake: false, handbrake: false };
@@ -658,6 +676,10 @@ window.FrictionLab = window.FrictionLab || {};
       root.appendChild(ctrlCard);
     }
 
+    /**
+     * Builds the Friction Lab live telemetry controls when entering Lab mode.
+     * @param {Object} mode - Active ModeController instance.
+     */
     setupLabPanel(mode) {
       const panel = document.getElementById('labPanel');
       if (mode.id !== 'lab') {
@@ -720,6 +742,12 @@ window.FrictionLab = window.FrictionLab || {};
       addLabSlider('REAR GRIP BIAS', -0.35, 0.35, 0.05, lab.rearBias, v => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`, v => { lab.rearBias = v; });
     }
 
+    /**
+     * Refreshes speedometer, gear, center mode stats, drift banner, Lab readouts, and minimap.
+     * @param {Object} car - Active CarPhysics instance.
+     * @param {Object} mode - Active ModeController instance.
+     * @param {Object} renderer - Active GameRenderer instance.
+     */
     updateHUD(car, mode, renderer) {
       const t = car.telemetry;
 
@@ -775,6 +803,13 @@ window.FrictionLab = window.FrictionLab || {};
       renderer.renderMinimap(document.getElementById('minimapCanvas'), mode.track, car, mode.getMinimapTarget());
     }
 
+    /**
+     * Plots lateral vs. longitudinal G-force inside the surface friction limit ring.
+     * @param {HTMLCanvasElement} canvas - G-G circle canvas element.
+     * @param {number} latG - Lateral acceleration in g.
+     * @param {number} longG - Longitudinal acceleration in g.
+     * @param {number} mu - Effective surface friction coefficient.
+     */
     renderGCircle(canvas, latG, longG, mu) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -809,6 +844,10 @@ window.FrictionLab = window.FrictionLab || {};
       ctx.fill();
     }
 
+    /**
+     * Populates and displays the end-of-session results modal.
+     * @param {Object} data - Results payload containing badge, title, coins, and stats.
+     */
     showResults(data) {
       document.getElementById('resultsBadge').textContent = data.badge;
       document.getElementById('resultsTitle').textContent = data.title;
