@@ -1,8 +1,18 @@
+/**
+ * @fileoverview Game mode state machines and scoring controllers for FRICTION LAB.
+ * Supports Free Drive, Drift Challenge, Time Trial, Friction Lab, and
+ * Parking Challenge missions.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /**
+   * Formats elapsed seconds as MM:SS.CC.
+   * @param {number} sec - Duration in seconds.
+   * @returns {string} Formatted lap/mission time string.
+   */
   function formatTime(sec) {
     const s = Math.max(0, sec);
     const mins = Math.floor(s / 60);
@@ -11,12 +21,18 @@ window.FrictionLab = window.FrictionLab || {};
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
   }
 
+  /**
+   * Wraps an angle in radians into the range [-PI, PI].
+   * @param {number} a - Angle in radians.
+   * @returns {number} Normalized angle in radians.
+   */
   function normAngle(a) {
     while (a > Math.PI) a -= Math.PI * 2;
     while (a < -Math.PI) a += Math.PI * 2;
     return a;
   }
 
+  /** Manages mode rules, timers, scoring, HUD columns, and world overlays. */
   class ModeController {
     constructor(modeId, track, opts) {
       this.id = modeId;
@@ -107,6 +123,13 @@ window.FrictionLab = window.FrictionLab || {};
       return null;
     }
 
+    /**
+     * Advances mode timers, drift combos, checkpoint detection, and mission goals.
+     * @param {number} dt - Fixed timestep in seconds.
+     * @param {Object} car - Active CarPhysics instance.
+     * @param {number} impact - Collision impulse magnitude from the current step.
+     * @param {Function} onFinish - Callback invoked with results payload when ended.
+     */
     update(dt, car, impact, onFinish) {
       if (this.finished) return;
       this.elapsed += dt;
@@ -235,6 +258,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Finalizes Drift Challenge score, medal tier, track record, and coin payout. */
     finishDriftChallenge(onFinish) {
       const score = Math.round(this.bankedDrift);
       const targets = this.track.def.driftTargets;
@@ -266,6 +290,7 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /** Finalizes 3-lap Time Trial total time, medal tier, best lap, and coin payout. */
     finishTimeTrial(onFinish) {
       const total = this.elapsed;
       const targets = this.track.def.targetTimes; // [bronze, silver, gold]
@@ -296,6 +321,7 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /** Finalizes Parking Challenge star rating, record update, and coin reward. */
     finishParking(onFinish) {
       const m = this.mission;
       let stars = 3;
@@ -327,6 +353,11 @@ window.FrictionLab = window.FrictionLab || {};
       });
     }
 
+    /**
+     * Returns the three top-center HUD stat columns tailored to the active mode.
+     * @param {Object} car - Active CarPhysics instance.
+     * @returns {Array<{label: string, val: string, accent?: boolean}>} HUD columns.
+     */
     getHudColumns(car) {
       const t = car.telemetry;
       if (this.id === 'free') {
@@ -370,6 +401,10 @@ window.FrictionLab = window.FrictionLab || {};
       return [];
     }
 
+    /**
+     * Draws mode-specific world markers (next Time Trial checkpoint or Parking bay/obstacles).
+     * @param {CanvasRenderingContext2D} ctx - World-space 2D rendering context.
+     */
     renderWorldOverlay(ctx) {
       if (this.id === 'time') {
         const cp = this.track.checkpoints[this.nextCheckpoint];
