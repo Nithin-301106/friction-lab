@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Static game configuration catalogs for FRICTION LAB.
+ * Defines physics unit scaling, vehicle specs, tire compounds, surface friction
+ * coefficients, visual customization options, engine upgrades, tracks, and
+ * parking challenge missions.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
@@ -6,6 +12,7 @@ window.FrictionLab = window.FrictionLab || {};
   // Physics scale: 1 world unit = 1 pixel; ~14 pixels = 1 meter (car ~60x28 px => ~4.3m x 2.0m)
   FL.PX_PER_METER = 14;
 
+  // ==================== VEHICLE ROSTER ====================
   FL.CARS = [
     {
       id: 'civic_r',
@@ -161,6 +168,9 @@ window.FrictionLab = window.FrictionLab || {};
     }
   ];
 
+  // ==================== TIRE COMPOUNDS ====================
+  // Each compound defines base grip multiplier, peak slip angle, post-peak
+  // drift falloff, and surface-specific traction modifiers.
   FL.TIRE_TYPES = {
     street: {
       id: 'street',
@@ -230,6 +240,8 @@ window.FrictionLab = window.FrictionLab || {};
     }
   };
 
+  // ==================== SURFACE FRICTION CATALOG ====================
+  // Base Coulomb friction coefficients (mu), rolling drag, and particle styles.
   FL.SURFACE_TYPES = {
     asphalt: { id: 'asphalt', name: 'Dry Asphalt', mu: 1.05, drag: 1.0, smoke: 'smoke' },
     track:   { id: 'track',   name: 'Track Rubber', mu: 1.18, drag: 1.0, smoke: 'smoke' },
@@ -238,6 +250,7 @@ window.FrictionLab = window.FrictionLab || {};
     ice:     { id: 'ice',     name: 'Oil / Ice', mu: 0.30, drag: 0.96, smoke: 'mist' }
   };
 
+  // ==================== COSMETICS, UPGRADES & PRESETS ====================
   FL.WHEEL_STYLES = [
     { id: 'five',   name: '5-Spoke Sport', price: 0 },
     { id: 'mesh',   name: 'JDM Mesh',      price: 250 },
