@@ -19,10 +19,10 @@
 </head>
 <body>
   <!-- Main Game Canvas -->
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="gameCanvas" aria-label="Friction Lab 2D driving simulation canvas"></canvas>
 
   <!-- Landscape Orientation Hint for Portrait Mobile -->
-  <div id="rotateOverlay" class="rotate-overlay hidden">
+  <div id="rotateOverlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Rotate device to landscape">
     <div class="rotate-card">
       <div class="rotate-icon">📱↻</div>
       <h2>ROTATE TO LANDSCAPE</h2>
@@ -46,7 +46,7 @@
             <span class="coin-dot">◈</span>
             <span class="coin-value">0</span>
           </div>
-          <button class="icon-btn" id="btnMenuSettings" title="Settings">⚙</button>
+          <button class="icon-btn" id="btnMenuSettings" title="Settings" aria-label="Open Settings">⚙</button>
         </div>
       </header>
 
@@ -190,8 +190,8 @@
       <!-- Top HUD Strip -->
       <div class="hud-top">
         <div class="hud-top-left">
-          <button class="hud-btn" id="btnPause" title="Pause">❚❚</button>
-          <button class="hud-btn" id="btnRestart" title="Restart">↻</button>
+          <button class="hud-btn" id="btnPause" title="Pause" aria-label="Pause Game">❚❚</button>
+          <button class="hud-btn" id="btnRestart" title="Restart" aria-label="Restart Session">↻</button>
           <div class="hud-mode-badge" id="hudModeLabel">FREE DRIVE</div>
         </div>
 
@@ -276,9 +276,9 @@
     </section>
 
     <!-- ==================== PAUSE MODAL ==================== -->
-    <div id="modalPause" class="modal hidden">
+    <div id="modalPause" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pauseModalTitle">
       <div class="modal-card">
-        <h2>PAUSED</h2>
+        <h2 id="pauseModalTitle">PAUSED</h2>
         <p id="pauseSubtext">Track session paused</p>
         <div class="modal-actions">
           <button class="btn btn-primary" id="btnResume">RESUME</button>
@@ -290,7 +290,7 @@
     </div>
 
     <!-- ==================== RESULTS / MISSION COMPLETE MODAL ==================== -->
-    <div id="modalResults" class="modal hidden">
+    <div id="modalResults" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
       <div class="modal-card results-card">
         <div class="results-badge" id="resultsBadge">SESSION COMPLETE</div>
         <h2 id="resultsTitle">GOLD MEDAL</h2>
@@ -305,7 +305,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <!-- Scripts loaded cleanly in dependency order (compatible with both file:// and http://) -->
