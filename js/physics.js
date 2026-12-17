@@ -1,3 +1,9 @@
+/**
+ * @fileoverview 2D bicycle-model vehicle physics engine for FRICTION LAB.
+ * Simulates longitudinal weight transfer, slip-angle tire curves, Kamm
+ * friction-circle coupling, 6-speed automatic gearbox, and barrier/obstacle
+ * collision resolution.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
@@ -7,10 +13,18 @@ window.FrictionLab = window.FrictionLab || {};
   const GEAR_RATIOS = [3.45, 2.35, 1.72, 1.32, 1.04, 0.84];
   const FINAL_DRIVE = 3.7;
 
+  /**
+   * Clamps a numeric value to the inclusive range [min, max].
+   * @param {number} v - Input value.
+   * @param {number} min - Lower bound.
+   * @param {number} max - Upper bound.
+   * @returns {number} Clamped value.
+   */
   function clamp(v, min, max) {
     return v < min ? min : (v > max ? max : v);
   }
 
+  /** Simulates dynamic vehicle motion, tire forces, and live telemetry. */
   class CarPhysics {
     constructor(carDef, setup, labOverrides) {
       this.carDef = carDef;
@@ -68,6 +82,12 @@ window.FrictionLab = window.FrictionLab || {};
       };
     }
 
+    /**
+     * Resets vehicle pose, linear/angular velocity, gearbox, and visual suspension.
+     * @param {number} x - World X position in pixels.
+     * @param {number} y - World Y position in pixels.
+     * @param {number} angle - Heading angle in radians.
+     */
     reset(x, y, angle) {
       this.x = x;
       this.y = y;
@@ -85,6 +105,11 @@ window.FrictionLab = window.FrictionLab || {};
       this.backfireTimer = 0;
     }
 
+    /**
+     * Resolves active physics parameters by combining vehicle specs, garage
+     * tuning, global settings, and any live Friction Lab overrides.
+     * @returns {Object} Effective mass, power, tire compound, grip, and bias settings.
+     */
     getEffectiveParams() {
       const car = this.carDef;
       const setup = this.setup;
@@ -113,6 +138,15 @@ window.FrictionLab = window.FrictionLab || {};
       };
     }
 
+    /**
+     * Advances vehicle dynamics by one fixed simulation step.
+     * @param {number} dt - Fixed timestep in seconds.
+     * @param {Object} input - Active control flags (left, right, gas, brake, handbrake).
+     * @param {Object} track - Active TrackInstance for surface and barrier lookups.
+     * @param {Array|null} extraObstacles - Optional mode obstacles (cones/parked cars).
+     * @param {boolean} allowTrackWalls - Whether to enforce track perimeter barriers.
+     * @returns {{impact: number, impactPos: {x: number, y: number}|null}} Collision summary.
+     */
     step(dt, input, track, extraObstacles, allowTrackWalls) {
       const p = this.getEffectiveParams();
       const car = this.carDef;
@@ -388,6 +422,11 @@ window.FrictionLab = window.FrictionLab || {};
       return { impact, impactPos };
     }
 
+    /**
+     * Resolves collisions against the track outer barrier boundary.
+     * @param {Object} track - Active TrackInstance.
+     * @returns {{hit: boolean, impulse: number, pos?: {x: number, y: number}}} Hit details.
+     */
     resolveTrackBarrier(track) {
       const nearest = track.findNearestPoint(this.x, this.y);
       const maxDist = track.getBarrierRadius() - this.carDef.width * 0.52;
@@ -422,6 +461,11 @@ window.FrictionLab = window.FrictionLab || {};
       return { hit: false, impulse: 0 };
     }
 
+    /**
+     * Resolves collisions against parking mission cones and parked vehicles.
+     * @param {Array<Object>} obstacles - List of obstacle descriptors.
+     * @returns {{hit: boolean, impulse: number, pos: {x: number, y: number}|null}} Hit details.
+     */
     resolveObstacles(obstacles) {
       const carRadius = this.carDef.width * 0.56;
       let maxImpulse = 0;
@@ -480,6 +524,10 @@ window.FrictionLab = window.FrictionLab || {};
       return { hit: maxImpulse > 0, impulse: maxImpulse, pos: hitPos };
     }
 
+    /**
+     * Computes world-space positions of all four tire contact patches.
+     * @returns {{fl: Object, fr: Object, rl: Object, rr: Object}} Tire coordinates.
+     */
     getTireWorldPositions() {
       const c = Math.cos(this.angle);
       const s = Math.sin(this.angle);
