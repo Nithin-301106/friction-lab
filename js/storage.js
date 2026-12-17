@@ -1,10 +1,21 @@
+/**
+ * @fileoverview Persistent save-state management backed by browser localStorage.
+ * Handles defensive schema merging, coin transactions, car unlocks, vehicle
+ * tuning setups, lap/drift records, and user audio/graphics preferences.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /** @const {string} LocalStorage key for serialized player progress. */
   const SAVE_KEY = 'friction_lab_save_v1';
 
+  /**
+   * Builds the default visual and mechanical setup for a vehicle.
+   * @param {string} carId - Vehicle identifier from FL.CARS.
+   * @returns {Object} Default car setup configuration.
+   */
   function defaultCarSetup(carId) {
     const car = FL.CARS.find(c => c.id === carId) || FL.CARS[0];
     return {
@@ -21,6 +32,10 @@ window.FrictionLab = window.FrictionLab || {};
     };
   }
 
+  /**
+   * Creates a fresh save-state object with starter coins and default settings.
+   * @returns {Object} Complete initial save-state structure.
+   */
   function createDefaultSave() {
     const setups = {};
     FL.CARS.forEach(c => { setups[c.id] = defaultCarSetup(c.id); });
@@ -46,11 +61,16 @@ window.FrictionLab = window.FrictionLab || {};
     };
   }
 
+  /** Manages loading, merging, mutating, and persisting game state. */
   class StorageManager {
     constructor() {
       this.state = this.load();
     }
 
+    /**
+     * Loads and merges persisted save data with current defaults.
+     * @returns {Object} Normalized save state.
+     */
     load() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -70,6 +90,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Persists the current state snapshot to localStorage. */
     save() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
@@ -78,6 +99,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Resets all progression, records, and settings back to factory defaults. */
     reset() {
       this.state = createDefaultSave();
       this.save();
@@ -93,6 +115,11 @@ window.FrictionLab = window.FrictionLab || {};
       this.save();
     }
 
+    /**
+     * Attempts to deduct coins if the player balance is sufficient.
+     * @param {number} amount - Cost in coins.
+     * @returns {boolean} True if purchase succeeded, false otherwise.
+     */
     spendCoins(amount) {
       if (this.state.coins < amount) return false;
       this.state.coins -= amount;
