@@ -1,8 +1,21 @@
+/**
+ * @fileoverview Track spline construction, spatial surface lookup, and
+ * offscreen terrain prerendering for FRICTION LAB circuits.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /**
+   * Evaluates a 2D Catmull-Rom spline segment at normalized parameter t.
+   * @param {number[]} p0 - Control point before segment start [x, y].
+   * @param {number[]} p1 - Segment start point [x, y].
+   * @param {number[]} p2 - Segment end point [x, y].
+   * @param {number[]} p3 - Control point after segment end [x, y].
+   * @param {number} t - Interpolation factor in [0, 1).
+   * @returns {number[]} Interpolated [x, y] coordinate.
+   */
   function catmullRom(p0, p1, p2, p3, t) {
     const t2 = t * t;
     const t3 = t2 * t;
@@ -12,6 +25,7 @@ window.FrictionLab = window.FrictionLab || {};
     ];
   }
 
+  /** Runtime track geometry, surface resolver, and cached terrain canvas. */
   class TrackInstance {
     constructor(def) {
       this.def = def;
@@ -29,6 +43,7 @@ window.FrictionLab = window.FrictionLab || {};
       this.terrainCanvas = this.prerenderTerrain();
     }
 
+    /** Samples the closed track spline and computes tangents, normals, and checkpoints. */
     buildSpline() {
       const wps = this.def.waypoints;
       const n = wps.length;
@@ -81,6 +96,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Populates deterministic scenery props along the track perimeter. */
     buildProps() {
       // Deterministic pseudo-random props placed outside road + barrier
       let seed = 1337;
@@ -109,6 +125,12 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /**
+     * Finds the closest sampled spline point using a coarse-to-fine search.
+     * @param {number} x - World X coordinate in pixels.
+     * @param {number} y - World Y coordinate in pixels.
+     * @returns {Object} Nearest spline point index, distance, tangent, and normal.
+     */
     findNearestPoint(x, y) {
       let bestDistSq = Infinity;
       let bestIdx = 0;
@@ -144,6 +166,14 @@ window.FrictionLab = window.FrictionLab || {};
       };
     }
 
+    /**
+     * Resolves the active road surface definition at a world position.
+     * Priority: Friction Lab override -> hazard patch -> track surface -> off-road gravel.
+     * @param {number} x - World X coordinate in pixels.
+     * @param {number} y - World Y coordinate in pixels.
+     * @param {string} [overrideSurface] - Optional surface ID override from Friction Lab.
+     * @returns {Object} Surface entry from FL.SURFACE_TYPES.
+     */
     getSurfaceAt(x, y, overrideSurface) {
       if (overrideSurface && overrideSurface !== 'auto') {
         return FL.SURFACE_TYPES[overrideSurface] || FL.SURFACE_TYPES.asphalt;
@@ -169,6 +199,10 @@ window.FrictionLab = window.FrictionLab || {};
       return FL.SURFACE_TYPES.gravel;
     }
 
+    /**
+     * Returns the starting grid position and heading aligned to spline point 0.
+     * @returns {{x: number, y: number, angle: number}} Spawn pose.
+     */
     getSpawnPose() {
       const p0 = this.points[0];
       const t0 = this.tangents[0];
@@ -183,6 +217,11 @@ window.FrictionLab = window.FrictionLab || {};
       return this.def.roadWidth * 0.5 + 48;
     }
 
+    /**
+     * Prerenders the entire static track (grid, barriers, kerbs, road, patches,
+     * start/finish line, and props) to an offscreen canvas for fast blitting.
+     * @returns {HTMLCanvasElement} Prerendered world terrain canvas.
+     */
     prerenderTerrain() {
       const canvas = document.createElement('canvas');
       canvas.width = this.worldWidth;
