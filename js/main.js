@@ -1,8 +1,14 @@
+/**
+ * @fileoverview Application entry point and fixed-timestep game loop for FRICTION LAB.
+ * Coordinates renderer, UI controller, cached track instances, active vehicle
+ * physics, mode controller, and audio updates.
+ */
 window.FrictionLab = window.FrictionLab || {};
 
 (function (FL) {
   'use strict';
 
+  /** Display labels shown in the top-left HUD mode badge. */
   const MODE_LABELS = {
     free: 'FREE DRIVE',
     drift: 'DRIFT CHALLENGE',
@@ -11,6 +17,7 @@ window.FrictionLab = window.FrictionLab || {};
     parking: 'PARKING MISSION'
   };
 
+  /** Root application controller managing session lifecycle and animation frames. */
   class FrictionLabApp {
     constructor() {
       this.canvas = document.getElementById('gameCanvas');
@@ -40,6 +47,11 @@ window.FrictionLab = window.FrictionLab || {};
       requestAnimationFrame((t) => this.loop(t));
     }
 
+    /**
+     * Returns a cached TrackInstance for the requested track ID.
+     * @param {string} trackId - Track identifier from FL.TRACKS.
+     * @returns {Object} Cached or newly constructed TrackInstance.
+     */
     getTrack(trackId) {
       if (!this.trackCache.has(trackId)) {
         const def = FL.TRACKS.find(t => t.id === trackId) || FL.TRACKS[0];
@@ -48,6 +60,11 @@ window.FrictionLab = window.FrictionLab || {};
       return this.trackCache.get(trackId);
     }
 
+    /**
+     * Initializes and starts a driving session for the specified game mode.
+     * @param {string} modeId - One of 'free', 'drift', 'time', 'lab', or 'parking'.
+     * @param {Object} [opts] - Optional mode parameters (e.g., parkingIndex).
+     */
     startMode(modeId, opts) {
       this.currentModeId = modeId;
       this.currentModeOpts = opts || {};
@@ -82,6 +99,7 @@ window.FrictionLab = window.FrictionLab || {};
       FL.audio.setDrivingActive(true);
     }
 
+    /** Restarts the current mode and resets modals, vehicle pose, and skidmarks. */
     restartSession() {
       this.paused = false;
       document.getElementById('modalPause').classList.add('hidden');
@@ -89,6 +107,10 @@ window.FrictionLab = window.FrictionLab || {};
       this.startMode(this.currentModeId, this.currentModeOpts);
     }
 
+    /**
+     * Pauses or resumes an active driving session and updates the pause modal.
+     * @param {boolean} pauseState - Target pause state.
+     */
     togglePause(pauseState) {
       if (!this.activeSession || this.mode.finished) return;
       this.paused = pauseState;
@@ -103,6 +125,7 @@ window.FrictionLab = window.FrictionLab || {};
       }
     }
 
+    /** Ends the current driving session and returns to the main menu. */
     exitToMenu() {
       this.activeSession = false;
       this.paused = false;
@@ -111,6 +134,10 @@ window.FrictionLab = window.FrictionLab || {};
       this.ui.showScreen('menu');
     }
 
+    /**
+     * Main requestAnimationFrame loop driving fixed-timestep physics and rendering.
+     * @param {number} now - High-resolution timestamp from performance.now().
+     */
     loop(now) {
       const frameDt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
       this.lastTime = now;
