@@ -1,0 +1,23 @@
+{
+  "name": "friction-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FRICTION LAB — 2D HTML5 Canvas physics driving, drifting, and surface-friction simulation game.",
+  "main": "index.html",
+  "scripts": {
+    "serve": "python -m http.server 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nithin-301106/friction-lab.git"
+  },
+  "keywords": [
+    "physics",
+    "driving",
+    "drifting",
+    "html5-canvas",
+    "javascript",
+    "friction"
+  ],
+  "license": "MIT"
+}
